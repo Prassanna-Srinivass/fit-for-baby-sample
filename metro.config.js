@@ -1,0 +1,20 @@
+const { getDefaultConfig } = require('expo/metro-config');
+
+const config = getDefaultConfig(__dirname);
+
+// Configure SVG transformer so .svg files can be imported as React components
+config.transformer = {
+  babelTransformerPath: require.resolve('react-native-svg-transformer'),
+  ...(config.transformer || {}),
+};
+
+config.resolver = {
+  ...(config.resolver || {}),
+  assetExts: (config.resolver && config.resolver.assetExts ? config.resolver.assetExts : []).filter(ext => ext !== 'svg'),
+  sourceExts: [
+    ...(config.resolver && config.resolver.sourceExts ? config.resolver.sourceExts : []),
+    'svg',
+  ],
+};
+
+module.exports = config;

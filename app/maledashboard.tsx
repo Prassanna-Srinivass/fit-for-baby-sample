@@ -2,22 +2,30 @@ import React from 'react';
 import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Dimensions, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { FontAwesome5, MaterialIcons, Feather, Ionicons } from '@expo/vector-icons'; // Assuming you have @expo/vector-icons installed
+import { FontAwesome5, MaterialIcons, Feather, Ionicons } from '@expo/vector-icons';
 
 // Determine if running on web (for styling adjustments)
 const isWeb = Platform.OS === 'web';
-const { width } = Dimensions.get('window');
+const { width: screenWidth } = Dimensions.get('window'); // Renamed 'width' to 'screenWidth' to avoid conflict with 'width' in logoSize calculation
+
+// Calculate responsive logo size
+const logoWidth = isWeb ? Math.min(screenWidth * 0.5, 350) : Math.min(screenWidth * 0.85, 200); // Adjusted max width for mobile header
+const logoHeight = isWeb ? Math.min(screenWidth * 0.15, 100) : Math.min(screenWidth * 0.25, 60); // Adjusted height proportionally
 
 const DashboardScreen: React.FC = () => {
   return (
     <View style={styles.container}>
-      {/* Header Section */}
-      <View style={styles.header}>
+      {/* Logo Section */}
+      <View style={styles.logoContainer}>
         <Image
-          source={require('../assets/images/male_avatar.png')} // Corrected path
-          style={styles.headerIcon}
+          source={require('../assets/logos/logo-icon.svg')} // Path to your logo
+          style={[styles.logo, { width: logoWidth, height: logoHeight }]} // Apply responsive dimensions
           contentFit="contain"
         />
+      </View>
+
+      {/* Header Section */}
+      <View style={styles.header}>
         <Feather name="bell" size={24} color="#64748b" style={styles.headerIcon} />
         <Ionicons name="person-circle-outline" size={30} color="#64748b" style={styles.headerIcon} />
       </View>
@@ -51,7 +59,7 @@ const DashboardScreen: React.FC = () => {
             {/* Exercise Card */}
             <TouchableOpacity style={styles.activityCardYellow}>
               <Image
-                source={require('../assets/images/malerun.jpg')} // Corrected path
+                source={require('../assets/images/malerun.png')} // Corrected path
                 style={styles.activityCardImage}
                 contentFit="contain"
               />
@@ -64,7 +72,7 @@ const DashboardScreen: React.FC = () => {
             {/* Appointment Card */}
             <TouchableOpacity style={styles.activityCardPink}>
                 <Image
-                source={require('../assets/images/malerun.jpg')} // Corrected path
+                source={require('../assets/images/appointment.png')} // Corrected path
                 style={styles.activityCardImage}
                 contentFit="contain"
               />
@@ -97,7 +105,6 @@ const DashboardScreen: React.FC = () => {
             <View style={styles.waterIntakeRight}>
               <Text style={styles.waterIntakePercentage}>75%</Text>
               <View style={styles.waterIntakeProgressCircle}>
-                {/* This could be a progress bar component or simple icon */}
                 <MaterialIcons name="local-drink" size={20} color="#2196F3" />
               </View>
             </View>
@@ -129,52 +136,55 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#ffffff',
   },
-  // keyboardView: { // Not directly used in this static dashboard layout
-  //   flex: 1,
-  // },
   scrollContent: {
     flexGrow: 1,
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingVertical: isWeb ? 20 : 20,
-    paddingTop: isWeb ? 5 : 0, // Adjusted for header visibility
+    paddingVertical: 20,
   },
   contentWrapper: {
     maxWidth: 500,
     width: '100%',
     alignSelf: 'center',
-    paddingHorizontal: isWeb ? 40 : 24,
-    // marginTop: isWeb ? 0 : -32, // Adjusted as header is separate
+    paddingHorizontal: 24,
+  },
+  logoContainer: {
+    alignItems: 'center',
+    paddingTop: Platform.OS === 'android' ? 20 : 40,
+    paddingBottom: 0,
+    zIndex: 2,
+    backgroundColor: '#ffffff',
+  },
+  logo: {
+    // Width and Height are set dynamically in the component
+    resizeMode: 'contain',
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',
     paddingHorizontal: 24,
-    paddingTop: Platform.OS === 'android' ? 40 : 50, // Adjust for status bar
+    paddingTop: 10,
     paddingBottom: 10,
     backgroundColor: '#fff',
-    borderBottomLeftRadius: 30, // Rounded bottom left edge
-    borderBottomRightRadius: 30, // Rounded bottom right edge
-    position: 'absolute', // Position absolute to allow content to scroll under
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 1, // Ensure it's above other content
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    position: 'relative',
+    zIndex: 1,
   },
   headerIcon: {
     marginLeft: 15,
   },
   welcomeCard: {
     width: '100%',
-    height: 220, // Height matching the sample
+    height: 220,
     borderRadius: 30,
     padding: 20,
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     marginBottom: 20,
     position: 'relative',
-    top: Platform.OS === 'android' ? 60 : 70, // Push down to start below header
+    top: 0,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
@@ -186,7 +196,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#ffffff',
     marginBottom: 5,
-    marginTop: 0, // Adjusted to move up
+    marginTop: 0,
   },
   profileSection: {
     position: 'absolute',
@@ -205,7 +215,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     right: 0,
-    backgroundColor: '#1976D2', // Blue background for camera icon
+    backgroundColor: '#1976D2',
     borderRadius: 15,
     padding: 5,
     borderWidth: 2,
@@ -214,18 +224,18 @@ const styles = StyleSheet.create({
   welcomeMessage: {
     fontSize: 18,
     color: '#ffffff',
-    marginTop: -50, // Move message up
+    marginTop: -50,
   },
   activityCardsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: '100%',
     marginBottom: 20,
-    marginTop: Platform.OS === 'android' ? 60 : 70, // Push down to start below welcome card
+    marginTop: 20,
   },
   activityCardYellow: {
     width: '48%',
-    backgroundColor: '#ffeb3b', // Yellow from sample
+    backgroundColor: '#ffeb3b',
     borderRadius: 15,
     padding: 15,
     height: 160,
@@ -239,7 +249,7 @@ const styles = StyleSheet.create({
   },
   activityCardPink: {
     width: '48%',
-    backgroundColor: '#f8bbd0', // Pink from sample
+    backgroundColor: '#f8bbd0',
     borderRadius: 15,
     padding: 15,
     height: 160,
@@ -268,14 +278,14 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 180,
     borderRadius: 15,
-    overflow: 'hidden', // Ensure image respects border radius
+    overflow: 'hidden',
     marginBottom: 20,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 3,
     elevation: 3,
-    position: 'relative', // For absolute positioning of text
+    position: 'relative',
   },
   focusCardImage: {
     width: '100%',
@@ -288,7 +298,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 15,
     left: 15,
-    backgroundColor: 'rgba(255,255,255,0.7)', // Slightly transparent background for text
+    backgroundColor: 'rgba(255,255,255,0.7)',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
@@ -307,7 +317,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
-    backgroundColor: '#e3f2fd', // Light blue background
+    backgroundColor: '#e3f2fd',
     borderRadius: 15,
     padding: 20,
     marginBottom: 20,
@@ -334,14 +344,14 @@ const styles = StyleSheet.create({
   waterIntakePercentage: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#2196F3', // Blue color
+    color: '#2196F3',
     marginRight: 10,
   },
   waterIntakeProgressCircle: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#bbdefb', // Lighter blue for circle background
+    backgroundColor: '#bbdefb',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -358,19 +368,11 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 5,
     elevation: 8,
-    paddingBottom: Platform.OS === 'ios' ? 10 : 0, // Adjust for iPhone X series safe area
+    paddingBottom: Platform.OS === 'ios' ? 10 : 0,
   },
   navItem: {
     padding: 10,
   },
-  // Re-used styles from your provided `styles` object, adapting where necessary
-  // logoSection: { ... }, // Not directly applicable to this dashboard structure
-  // imageSection: { ... },
-  // textContainer: { ... },
-  // titleText: { ... },
-  // primaryButton: { ... },
-  // buttonGradient: { ... },
-  // primaryButtonText: { ... },
 });
 
 export default DashboardScreen;
