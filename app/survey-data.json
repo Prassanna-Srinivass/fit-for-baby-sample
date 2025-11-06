@@ -1,0 +1,15 @@
+{
+  "tamil": {
+    "women": {
+      "part_1_background_and_clinical": {
+        "section_a_background_variables": [],
+        "section_b_clinical_data": []
+      },
+      "part_2_dyadic_coping_inventory": [],
+      "part_3_fertility_quality_of_life": {
+        "core_questionnaire": [],
+        "optional_treatment_module": []
+      }
+    }
+  }
+}

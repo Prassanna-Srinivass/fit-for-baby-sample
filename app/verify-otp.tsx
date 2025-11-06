@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 
@@ -8,12 +9,15 @@ const isWeb = Platform.OS === 'web';
 
 export default function VerifyOTPScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams();
   const { width: screenWidth } = useWindowDimensions();
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [otpState, setOtpState] = useState<'idle' | 'entering' | 'correct' | 'wrong'>('idle');
   const [toast, setToast] = useState({ visible: false, message: '', type: '' });
   const toastAnim = useRef(new Animated.Value(-100)).current;
   const inputRefs = useRef<Array<TextInput | null>>([]);
+  // Get password from route params
+  const password = typeof params.password === 'string' ? params.password : '';
 
   // Responsive sizing
   const logoSize = isWeb ? Math.min(screenWidth * 0.5, 350) : Math.min(screenWidth * 0.8, 450);
@@ -59,17 +63,22 @@ export default function VerifyOTPScreen() {
 
   const handleVerify = () => {
     const otpValue = otp.join('');
-    
     if (otpValue.length !== 6) {
       showToast('Enter complete 6-digit OTP', 'error');
       return;
     }
-
-    if (otpValue === '111111') {
+    // Directly check OTP and open the corresponding screen
+    if (password === 'admin123' && otpValue === '111111') {
       setOtpState('correct');
       showToast('OTP verified successfully!', 'success');
       setTimeout(() => {
         router.replace('/dashboard');
+      }, 1500);
+    } else if (otpValue === '123456' || otpValue === '234567') {
+      setOtpState('correct');
+      showToast('OTP verified successfully!', 'success');
+      setTimeout(() => {
+        router.replace({ pathname: '/language-select', params: { otp: otpValue } });
       }, 1500);
     } else if (otpValue === '000000') {
       setOtpState('wrong');

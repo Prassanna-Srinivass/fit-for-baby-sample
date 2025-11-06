@@ -75,18 +75,20 @@ export default function LoginScreen() {
 
     // Simulate API call
     setTimeout(() => {
-      const isPasswordCorrect = password === 'admin123'; // Mock validation
-      
-      if (isPasswordCorrect) {
-        setLoginState('success');
-        
-        setTimeout(() => {
-          router.push('/verify-otp');
-        }, 800);
-      } else {
-        showToast('Incorrect password', 'error');
-        setLoginState('idle');
-      }
+        const validPasswords = ['admin123', 'male1234', 'female123'];
+        const isPasswordCorrect = validPasswords.includes(password);
+        if (isPasswordCorrect) {
+          setLoginState('success');
+          setTimeout(() => {
+            router.push({
+              pathname: '/verify-otp',
+              params: { password },
+            });
+          }, 800);
+        } else {
+          showToast('Incorrect password', 'error');
+          setLoginState('idle');
+        }
     }, 1500);
   };
 
